@@ -1,12 +1,14 @@
 import mongoose from "mongoose";
 
 async function connect() {
-    await mongoose.connect("mongodb://0.0.0.0:27017/shopping")
-}
-const convertToObject = (doc)  => {
-    doc._id = doc._id.toString()
-    return doc
+    const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/shopping";
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 2000 });
 }
 
-const db = {connect , convertToObject}
+const convertToObject = (doc) => {
+    doc._id = doc._id.toString();
+    return doc;
+};
+
+const db = { connect, convertToObject };
 export default db;

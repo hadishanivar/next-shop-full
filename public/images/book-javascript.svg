@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="95" y1="40" x2="845" y2="720" gradientUnits="userSpaceOnUse"><stop stop-color="#21134B"/><stop offset="1" stop-color="#6639A6"/></linearGradient>
+    <linearGradient id="book" x1="307" y1="93" x2="657" y2="625" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF9E9"/><stop offset="1" stop-color="#F3E8D1"/></linearGradient>
+    <filter id="shadow" x="214" y="55" width="554" height="650" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h960v720H0z"/>
+  <circle cx="107" cy="116" r="196" fill="#9D72E8" fill-opacity=".17"/>
+  <circle cx="877" cy="594" r="208" fill="#F1AF4B" fill-opacity=".2"/>
+  <path d="M111 577 814 126M54 620 768 161" stroke="#fff" stroke-opacity=".09" stroke-width="2"/>
+  <rect x="258" y="107" width="442" height="520" rx="22" fill="#0B061B" fill-opacity=".5" filter="url(#shadow)"/>
+  <path d="M291 101h348c18 0 32 14 32 32v467H323c-18 0-32-14-32-32V101Z" fill="url(#book)"/>
+  <path d="M291 101h28v499h-28V101Z" fill="#D9C8A8"/>
+  <path d="M351 221h191M351 247h146" stroke="#CBB9DE" stroke-linecap="round" stroke-width="9"/>
+  <text x="352" y="342" fill="#37245C" font-family="Vazirmatn, sans-serif" font-size="49" font-weight="700">جاوااسکریپت</text>
+  <text x="352" y="396" fill="#6B5B7D" font-family="Vazirmatn, sans-serif" font-size="27">از پایه تا ساخت پروژه</text>
+  <rect x="351" y="444" width="250" height="91" rx="16" fill="#6639A6"/>
+  <text x="476" y="508" fill="#FFF9E9" font-family="Arial, sans-serif" font-size="50" font-weight="700" text-anchor="middle">JS</text>
+  <circle cx="734" cy="152" r="9" fill="#F4C76C"/><circle cx="767" cy="152" r="9" fill="#F4C76C" fill-opacity=".6"/><circle cx="800" cy="152" r="9" fill="#F4C76C" fill-opacity=".35"/>
+</svg>

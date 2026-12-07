@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs"
 
 import db from "@/utils/db";
 import User from "@/models/user";
+import sampleUsers from "@/data/users";
 
 export default NextAuth({
   session: {
@@ -37,9 +38,10 @@ export default NextAuth({
                 email : credentials?.email,
             })
             if(user && bcrypt.compareSync(credentials?.password , user.password)){
+                const sampleUser = sampleUsers.find((item) => item.email === user.email);
                 return {
                     _id : user._id ,
-                    name : user.name ,
+                    name : sampleUser?.name || user.name ,
                     email : user.email ,
                     image : 'f',
                     isAdmin : user.isAdmin
