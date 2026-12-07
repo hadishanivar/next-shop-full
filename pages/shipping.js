@@ -1,79 +1,58 @@
-import React, {useContext, useEffect} from 'react';
+import React, { useContext } from "react";
 import Layout from "@/components/Layout";
 import CheckoutWizard from "@/components/CheckoutWizard";
-import {StoreContext} from "@/context/store";
+import { StoreContext } from "@/context/store";
 import saveShippingData from "@/context/actions/saveShippingData";
 import Cookie from "js-cookie";
-import {useRouter} from "next/router";
-import {Form, Formik} from "formik";
+import { useRouter } from "next/router";
+import { Form, Formik } from "formik";
 import InputValidation from "@/components/inputs/inputValidation";
+import { shippingValidation } from "@/components/schema/validation";
 
 function ShippingPage() {
-    const {state, dispatch} = useContext(StoreContext);
-    const {cart} = state
-    const {shippingData} = cart
-
-    const router = useRouter()
-    const initialValue = {
+    const { state, dispatch } = useContext(StoreContext);
+    const { cart } = state;
+    const router = useRouter();
+    const initialValues = {
         name: cart.shippingData?.name ?? "",
         address: cart.shippingData?.address ?? "",
-        postalCode: cart.shippingData?.postalCode ?? ""
-    }
-    const submitHandler = ({name, address, postalCode}, action) => {
-        saveShippingData({name, address, postalCode}, dispatch)
-        Cookie.set('cart', JSON.stringify({
-            ...cart,
-            shippingData: {
-                name,
-                address,
-                postalCode
-            }
-        }))
-        router.push("/payment")
-    }
-    return (
-        <Layout title="shipping">
-            <CheckoutWizard activeStep={1}/>
-            <Formik initialValues={initialValue} onSubmit={submitHandler}>
-                {
-                    (props) => (
-                        <Form className="rounded-xl mb-4 bg-stone-200 flex flex-wrap p-3 w-full shadow-md ">
-                            <h2 className="mb-3 text-xl">
-                                Shipping
-                            </h2>
-                            <div className="w-full ">
-                                <InputValidation
-                                    name="name"
-                                    placeholder="Name"
-                                    autoFocus
-                                />
-                            </div>
-                            <div className="w-full ">
-                                <InputValidation
-                                    name="address"
-                                    placeholder="Address"
-                                    autoFocus
-                                />
-                            </div>
-                            <div className="w-full ">
-                                <InputValidation
-                                    name="postalCode"
-                                    placeholder="Postal code"
-                                    autoFocus
-                                />
-                            </div>
+        postalCode: cart.shippingData?.postalCode ?? "",
+    };
 
-                            <div className="mb-4 w-full ">
-                                <button type="submit" className="rounded-xl bg-gray-700 text-white px-4 py-2 w-28 ">
-                                    Next Step
-                                </button>
-                            </div>
+    const submitHandler = ({ name, address, postalCode }) => {
+        const shippingData = { name, address, postalCode };
+        saveShippingData(shippingData, dispatch);
+        Cookie.set("cart", JSON.stringify({ ...cart, shippingData }));
+        router.push("/payment");
+    };
+
+    return (
+        <Layout title="اطلاعات ارسال">
+            <CheckoutWizard activeStep={1} />
+            <section className="mx-auto max-w-2xl rounded-2xl bg-white p-5 shadow-sm sm:p-8">
+                <h1 className="text-2xl font-extrabold">نشانی تحویل سفارش</h1>
+                <p className="mt-2 text-sm leading-7 text-stone-500">اطلاعات گیرنده و نشانی پستی را وارد کنید.</p>
+                <Formik
+                    initialValues={initialValues}
+                    onSubmit={submitHandler}
+                    validationSchema={shippingValidation}
+                    enableReinitialize
+                >
+                    {() => (
+                        <Form className="mt-4 flex flex-wrap">
+                            <InputValidation name="name" label="نام و نام خانوادگی" placeholder="نام و نام خانوادگی" autoComplete="name" />
+                            <InputValidation name="address" label="نشانی کامل" placeholder="نشانی کامل" autoComplete="street-address" />
+                            <InputValidation name="postalCode" label="کد پستی" placeholder="کد پستی" inputMode="numeric" />
+                            <button type="submit" className="mt-4 rounded-xl bg-slate-800 px-6 py-3 font-bold text-white transition hover:bg-amber-700">
+                                ادامه به روش پرداخت
+                            </button>
                         </Form>
-                    )
-                }
-            </Formik>
+                    )}
+                </Formik>
+            </section>
         </Layout>
     );
 }
-ShippingPage.auth = true
+
+ShippingPage.auth = true;
 export default ShippingPage;

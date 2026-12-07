@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="34" y1="15" x2="902" y2="739" gradientUnits="userSpaceOnUse"><stop stop-color="#073B42"/><stop offset="1" stop-color="#178A80"/></linearGradient>
+    <linearGradient id="paper" x1="309" y1="89" x2="671" y2="630" gradientUnits="userSpaceOnUse"><stop stop-color="#F8FFFB"/><stop offset="1" stop-color="#D9F0E9"/></linearGradient>
+    <filter id="shadow" x="214" y="55" width="554" height="650" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h960v720H0z"/>
+  <circle cx="825" cy="100" r="203" fill="#76D4B7" fill-opacity=".17"/>
+  <circle cx="108" cy="611" r="223" fill="#F5B650" fill-opacity=".18"/>
+  <path d="M55 166h185M720 556h174M122 223v-95m716 475v-95" stroke="#fff" stroke-opacity=".13" stroke-width="3"/>
+  <rect x="258" y="107" width="442" height="520" rx="22" fill="#061C20" fill-opacity=".48" filter="url(#shadow)"/>
+  <path d="M291 101h348c18 0 32 14 32 32v467H323c-18 0-32-14-32-32V101Z" fill="url(#paper)"/>
+  <path d="M291 101h28v499h-28V101Z" fill="#B5D9D0"/>
+  <path d="m381 265-49 42 49 42m145-84 49 42-49 42m-39-102-38 120" stroke="#138478" stroke-linecap="round" stroke-linejoin="round" stroke-width="15"/>
+  <text x="351" y="414" fill="#123D3A" font-family="Vazirmatn, sans-serif" font-size="43" font-weight="700">فرانت‌اند حرفه‌ای</text>
+  <text x="351" y="463" fill="#4B716B" font-family="Vazirmatn, sans-serif" font-size="26">رابط‌های وب مدرن</text>
+  <rect x="351" y="500" width="250" height="49" rx="15" fill="#D8EEE7"/>
+  <text x="476" y="534" fill="#126D63" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">HTML · CSS · JS</text>
+</svg>

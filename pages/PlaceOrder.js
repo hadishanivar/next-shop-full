@@ -1,129 +1,120 @@
-"use client"
-import React, {useContext} from 'react';
-import Layout from "./../components/Layout";
+import React, { useContext, useState } from "react";
+import Layout from "@/components/Layout";
 import CheckoutWizard from "@/components/CheckoutWizard";
-import {StoreContext} from "@/context/store";
+import { StoreContext } from "@/context/store";
 import Link from "next/link";
 import Image from "next/image";
-import {useRouter} from "next/router";
 import dynamic from "next/dynamic";
+import { toast } from "react-toastify";
+import { formatNumber, formatPaymentMethod, formatPrice } from "@/utils/format";
 
 function PlaceOrder() {
+    const { state } = useContext(StoreContext);
+    const { cart } = state;
+    const { cartItems = [], shippingData = {}, paymentMethod } = cart;
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const totalPrice = cartItems.reduce((total, item) => total + item.qty * Number(item.price), 0);
 
-
-    const {state} = useContext(StoreContext)
-    const {cart} = state
-    const {cartItems, shippingData, paymentMethod} = cart
-    const router = useRouter()
     const placeOrderHandler = async () => {
-        const totalPrice = cartItems.reduce((acc, cur ) => acc + (cur.qty * cur.price) , 0)
+        setIsSubmitting(true);
+        try {
+            const response = await fetch("/api/orders", {
+                method: "POST",
+                body: JSON.stringify({ orderItems: cartItems, shippingData, paymentMethod, totalPrice }),
+                headers: { "Content-Type": "application/json" },
+            });
+            if (!response.ok) throw new Error("ثبت سفارش ناموفق بود.");
+            toast.success("سفارش شما با موفقیت ثبت شد.");
+        } catch (error) {
+            toast.error("ثبت سفارش انجام نشد. لطفاً اتصال و ورود به حساب را بررسی کنید.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
-        const response = await fetch('/api/orders', {
-            method: 'POST',
-            body: JSON.stringify({
-                orderItems: cartItems,
-                shippingData,
-                paymentMethod,
-                totalPrice,
-            }),
-            headers: { 'Content-Type': 'application/json' },
-        })
-
-
-        const data = await response.json()
-        console.log(data)
-        // router.push("/test")
+    if (cartItems.length === 0) {
+        return (
+            <Layout title="مرور سفارش">
+                <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
+                    <h1 className="text-2xl font-bold">سبد خرید خالی است</h1>
+                    <Link href="/" className="mt-5 inline-flex rounded-xl bg-slate-800 px-5 py-3 text-white">رفتن به فروشگاه</Link>
+                </div>
+            </Layout>
+        );
     }
 
-
-
-
-
-    return (<Layout title="Place Order">
-        <CheckoutWizard activeStep={3}/>
-        <div className="w-full flex flex-wrap">
-            <div className="w-full md:w-3/4">
-                <div className="w-full flex flex-wrap rounded-xl bg-stone-200 shadow p-3">
-                    <h1 className="text-2xl fw-bold mb-4 text-center w-full">
-                        PlaceOrder
-                    </h1>
-                    <div className="flex-wrap flex md:w-full w-1/2 bg-white rounded-xl p-2">
-                        <h2 className="text-xl fw-bold mb-4">
-                            Details Order
-                        </h2>
-                        <div className="w-full flex flex-wrap ">
-                            <h4 className="w-full flex my-2 bg-stone-100 p-2 rounded-xl ">
-                                Name : {shippingData?.name}
-                            </h4>
-                            <h4 className="w-full flex  my-2 bg-stone-100 p-2 rounded-xl">
-                                Address : {shippingData?.address}
-                            </h4>
-                            <h4 className="w-full flex  my-2 bg-stone-100 p-2 rounded-xl">
-                                Postal Code : {shippingData?.postalCode}
-                            </h4>
-                            <h4 className="w-full flex  my-2 bg-stone-100 p-2 rounded-xl">
-                                paymentMethod : {paymentMethod}
-                            </h4>
-                            <div className="flex mt-3">
-                                <Link href="/shipping" className="bg-amber-300 rounded-xl p-2 ">Edit</Link>
-                            </div>
+    return (
+        <Layout title="مرور سفارش">
+            <CheckoutWizard activeStep={3} />
+            <h1 className="mb-5 text-2xl font-extrabold">مرور و ثبت سفارش</h1>
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+                <div className="space-y-5 lg:col-span-2">
+                    <section className="rounded-2xl bg-white p-5 shadow-sm">
+                        <div className="flex items-center justify-between gap-3">
+                            <h2 className="text-lg font-bold">اطلاعات ارسال</h2>
+                            <Link href="/shipping" className="text-sm font-medium text-amber-700 hover:underline">ویرایش</Link>
                         </div>
-                    </div>
-                    <div className="flex-wrap flex md:w-full w-1/2 bg-white rounded-xl my-2 p-2">
-                        <h2 className="text-xl fw-bold mb-4">
-                            Order Items
-                        </h2>
-                        <div className="flex flex-wrap w-full p-2">
-                            <div className="w-full flex flex-wrap py-2 ">
-                                <div className="w-5/12">Item</div>
-                                <div className="w-2/12">Quantity</div>
-                                <div className="w-3/12">Price</div>
-                                <div className="w-2/12">SubTotal</div>
+                        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                            <div className="rounded-xl bg-stone-50 p-3">
+                                <dt className="text-stone-500">گیرنده</dt>
+                                <dd className="mt-1 font-medium">{shippingData?.name || "—"}</dd>
                             </div>
-                            {cartItems.map((item, index) => (<div key={index}
-                                                                  className="w-full my-2 bg-stone-100 p-2 flex flex-wrap border rounded-xl">
-                                <div className="w-5/12 flex flex-wrap items-center">
-                                    <Image src={item.image} alt={item.name} width={100} height={100}
-                                           className="rounded-xl"/>
-                                    <strong className="px-1">{item?.name}</strong>
-                                </div>
-                                <div className="w-2/12 flex items-center">
-                                    {item?.qty}
-                                </div>
-                                <div className="w-3/12 flex items-center ">
-                                    {item?.price}
-                                </div>
-                                <div className="w-2/12 flex items-center ">
-                                    {(item?.price) * (item?.qty)}
-                                </div>
-                            </div>))}
-                            <div className="flex mt-3">
-                                <Link href="/cart" className="bg-amber-300 rounded-xl p-2 ">Edit Basket</Link>
+                            <div className="rounded-xl bg-stone-50 p-3">
+                                <dt className="text-stone-500">کد پستی</dt>
+                                <dd className="mt-1 font-medium">{shippingData?.postalCode || "—"}</dd>
                             </div>
+                            <div className="rounded-xl bg-stone-50 p-3 sm:col-span-2">
+                                <dt className="text-stone-500">نشانی</dt>
+                                <dd className="mt-1 font-medium">{shippingData?.address || "—"}</dd>
+                            </div>
+                            <div className="rounded-xl bg-stone-50 p-3 sm:col-span-2">
+                                <dt className="text-stone-500">روش پرداخت</dt>
+                                <dd className="mt-1 font-medium">{formatPaymentMethod(paymentMethod)}</dd>
+                            </div>
+                        </dl>
+                    </section>
+                    <section className="rounded-2xl bg-white p-5 shadow-sm">
+                        <div className="flex items-center justify-between gap-3">
+                            <h2 className="text-lg font-bold">کتاب‌های سفارش</h2>
+                            <Link href="/cart" className="text-sm font-medium text-amber-700 hover:underline">ویرایش سبد</Link>
                         </div>
-                    </div>
+                        <div className="mt-4 divide-y divide-stone-100">
+                            {cartItems.map((item) => (
+                                <div key={item.slug} className="flex flex-wrap items-center gap-3 py-3">
+                                    <Image src={item.image} alt={`جلد ${item.name}`} width={90} height={68} className="rounded-lg bg-stone-100 object-cover" />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-bold">{item.name}</p>
+                                        <p className="mt-1 text-sm text-stone-500">{formatNumber(item.qty)} عدد × {formatPrice(item.price)}</p>
+                                    </div>
+                                    <strong className="text-sm">{formatPrice(item.qty * Number(item.price))}</strong>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
                 </div>
-            </div>
-            <div className="w-full md:w-1/4 px-3">
-                <div className="rounded-xl p-3 bg-stone-200 flex flex-wrap">
-                    <h4 className="text-2xl fw-bold mb-4 text-center w-full">
-                        Order Summery
-                    </h4>
-                    <div className="w-full flex rounded-xl bg-white justify-between p-2">
-                        Total Price :
-                        <strong>
-                            $ {cartItems.reduce((acc, cur) => acc + (cur.qty * cur.price), 0)}
-                        </strong>
+                <aside className="rounded-2xl bg-white p-5 shadow-sm lg:sticky lg:top-5">
+                    <h2 className="text-lg font-bold">خلاصه پرداخت</h2>
+                    <div className="mt-4 flex justify-between border-b border-stone-100 pb-4 text-sm text-stone-600">
+                        <span>تعداد کتاب‌ها</span>
+                        <span>{formatNumber(cartItems.reduce((total, item) => total + item.qty, 0))}</span>
                     </div>
-                    <div className="w-full mt-4">
-                        <button onClick={placeOrderHandler} className="bg-gray-700 p-2 w-full rounded-xl text-white">
-                            Place Order
-                        </button>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                        <span>مبلغ نهایی</span>
+                        <strong className="text-lg">{formatPrice(totalPrice)}</strong>
                     </div>
-                </div>
+                    <button
+                        type="button"
+                        onClick={placeOrderHandler}
+                        disabled={isSubmitting}
+                        className="mt-5 w-full rounded-xl bg-slate-800 px-4 py-3 font-bold text-white transition hover:bg-amber-700 disabled:cursor-wait disabled:opacity-60"
+                    >
+                        {isSubmitting ? "در حال ثبت سفارش…" : "تأیید و ثبت سفارش"}
+                    </button>
+                    <p className="mt-3 text-center text-xs leading-6 text-stone-500">با ثبت سفارش، اطلاعات خرید شما ذخیره می‌شود.</p>
+                </aside>
             </div>
-        </div>
-    </Layout>);
+        </Layout>
+    );
 }
 
-export default dynamic(() => Promise.resolve(PlaceOrder), {ssr: false});
+export default dynamic(() => Promise.resolve(PlaceOrder), { ssr: false });

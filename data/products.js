@@ -1,22 +1,22 @@
 const products = [
-  {
-    name: "book1",
-    slug: "book-1",
-    description: "This is a book 1 people called book1",
-    category : "book" ,
-    price: "200",
-    count: 5,
-    image: "https://frontcast.ir/wp-content/uploads/2022/06/Javascript-1200800.png"
-  },
-  {
-    name: "book2",
-    slug: "book-2",
-    description: "This is a book 2 people called book2",
-    category : "book" ,
-    price: "300",
-    count: 6,
-    image: "https://frontcast.ir/wp-content/uploads/2019/09/advanced-js-cover-1.png"
-  }
-]
+    {
+        name: "جاوااسکریپت به زبان ساده",
+        slug: "book-1",
+        description: "مفاهیم جاوااسکریپت را قدم‌به‌قدم و با مثال‌های کاربردی یاد بگیرید.",
+        category: "کتاب برنامه‌نویسی",
+        price: 200000,
+        count: 5,
+        image: "/images/book-javascript.svg",
+    },
+    {
+        name: "مسیر حرفه‌ای فرانت‌اند",
+        slug: "book-2",
+        description: "راهنمایی کاربردی برای ساخت رابط‌های وب مدرن و تعاملی.",
+        category: "کتاب برنامه‌نویسی",
+        price: 300000,
+        count: 6,
+        image: "/images/book-frontend.svg",
+    },
+];
 
-export default products ;
+export default products;

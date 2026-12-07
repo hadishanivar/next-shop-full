@@ -1,74 +1,65 @@
-import React, {useContext, useEffect, useState} from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { StoreContext } from "@/context/store";
-import {useSession , signOut} from "next-auth/react";
-import  {Menu} from "@headlessui/react";
+import { signOut, useSession } from "next-auth/react";
+import { Menu } from "@headlessui/react";
 import DropDown from "@/components/dropDown";
-import Cookie from "js-cookie";
+import { formatNumber } from "@/utils/format";
+
 function Header() {
-  const { state, dispatch } = useContext(StoreContext);
-  const { cart } = state;
-  const {status , data : session} = useSession()
-  const [cartItemsCount , setCartItemsCount] = useState(0)
+    const { state } = useContext(StoreContext);
+    const { cart } = state;
+    const { status, data: session } = useSession();
+    const [cartItemsCount, setCartItemsCount] = useState(0);
+
     useEffect(() => {
         setCartItemsCount(
-            cart?.cartItems?.reduce(
-                (previousValue, currentValue) =>
-                    previousValue + currentValue?.qty,
-                0
-            )
-        )
-    }, [cart.cartItems]);
+            cart?.cartItems?.reduce((total, item) => total + (item?.qty || 0), 0) || 0
+        );
+    }, [cart?.cartItems]);
 
-  const logoutHandler = () => {
-      Cookie.remove()
-      signOut({
-          callbackUrl : '/login'
-      })
-  }
-  return (
-    <header className="w-full rounded-xl bg-white shadow-md p-3 flex flex-wrap justify-between">
-      <h1 className="border-b border-amber-300">
-        <Link href="/">Shopping</Link>
-      </h1>
-      <nav className="w-auto ">
-        <Link className="mx-2" href="/cart">
-          Cart
-          {cartItemsCount > 0 && (
-            <span className="mx-1 bg-stone-500 px-1 text-white rounded-xl text-xs">
-                {cartItemsCount}
-            </span>
-          )}
-        </Link>
-          {
-              status === "loading" ? (
-                  "Loading..."
-              ) : session?.user ? (
-                 <Menu as="div" className="relative inline-block">
-                     <Menu.Button className="text-blue-500">
-                         {session?.user?.name}
-                     </Menu.Button>
-                     <Menu.Items className="absolute right-0 w-56 bg-white roundexl p-2 origin-top-right border border-slate-100">
-                         <React.Fragment>
-                             <DropDown className="flex p-2 hover:bg-amber-100" href="/profile">
-                                 Profile
-                             </DropDown>
-                             <DropDown className="flex p-2 hover:bg-amber-100" href="#" onClick={logoutHandler}>
-                                 Logout
-                             </DropDown>
-                         </React.Fragment>
-                     </Menu.Items>
-                 </Menu>
-              ) : (
-                  <Link className="mx-2" href="/login">
-                      Login
-                  </Link>
-              )
-          }
+    const logoutHandler = () => {
+        signOut({ callbackUrl: "/login" });
+    };
 
-      </nav>
-    </header>
-  );
+    return (
+        <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-b-2xl bg-white px-5 py-4 shadow-sm">
+            <Link href="/" className="text-xl font-extrabold text-slate-800">
+                فروشگاه <span className="text-amber-600">کتاب</span>
+            </Link>
+            <nav aria-label="منوی اصلی" className="flex items-center gap-5 text-sm font-medium sm:text-base">
+                <Link className="transition hover:text-amber-700" href="/cart">
+                    سبد خرید
+                    {cartItemsCount > 0 && (
+                        <span className="mr-1 inline-flex min-w-6 items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-xs text-white">
+                            {formatNumber(cartItemsCount)}
+                        </span>
+                    )}
+                </Link>
+                {status === "loading" ? (
+                    <span className="text-stone-500">در حال بارگذاری…</span>
+                ) : session?.user ? (
+                    <Menu as="div" className="relative inline-block">
+                        <Menu.Button className="rounded-lg px-2 py-1 text-slate-700 transition hover:bg-stone-100">
+                            {session.user.name || "حساب کاربری"} <span aria-hidden="true">⌄</span>
+                        </Menu.Button>
+                        <Menu.Items className="absolute left-0 z-20 mt-2 w-48 origin-top-left rounded-xl border border-stone-100 bg-white p-2 shadow-lg focus:outline-none">
+                            <DropDown className="flex rounded-lg p-2 hover:bg-amber-50" href="/profile">
+                                پروفایل
+                            </DropDown>
+                            <DropDown className="flex w-full rounded-lg p-2 text-right hover:bg-amber-50" href="#" onClick={logoutHandler}>
+                                خروج از حساب
+                            </DropDown>
+                        </Menu.Items>
+                    </Menu>
+                ) : (
+                    <Link className="rounded-lg bg-slate-800 px-4 py-2 text-white transition hover:bg-slate-700" href="/login">
+                        ورود
+                    </Link>
+                )}
+            </nav>
+        </header>
+    );
 }
 
 export default Header;
